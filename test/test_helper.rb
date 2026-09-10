@@ -3,6 +3,8 @@ require_relative '../../../test/application_system_test_case'
 require 'rack/test'
 
 class ActiveSupport::TestCase
+  self.file_fixture_path = File.join(Redmine::Plugin.find('redmica_s3').directory, 'test', 'fixtures', 'files')
+
   setup do
     cleanup_s3_bucket
   end
@@ -18,8 +20,6 @@ class ActiveSupport::TestCase
 end
 
 class ApplicationSystemTestCase
-  self.file_fixture_path = File.join(Redmine::Plugin.find('redmica_s3').directory, 'test', 'fixtures', 'files')
-
   def verify_attachment_stored_in_s3(attachment)
     verify_file_stored_in_s3(attachment.diskfile, 'attachments')
   end
