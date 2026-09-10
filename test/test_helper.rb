@@ -2,9 +2,7 @@ require_relative '../../../test/test_helper'
 require_relative '../../../test/application_system_test_case'
 require 'rack/test'
 
-class ApplicationSystemTestCase
-  self.file_fixture_path = File.join(Redmine::Plugin.find('redmica_s3').directory, 'test', 'fixtures', 'files')
-
+class ActiveSupport::TestCase
   setup do
     cleanup_s3_bucket
   end
@@ -17,6 +15,10 @@ class ApplicationSystemTestCase
   rescue => e
     Rails.logger.error "Error cleaning up S3 bucket: #{e.message}"
   end
+end
+
+class ApplicationSystemTestCase
+  self.file_fixture_path = File.join(Redmine::Plugin.find('redmica_s3').directory, 'test', 'fixtures', 'files')
 
   def verify_attachment_stored_in_s3(attachment)
     verify_file_stored_in_s3(attachment.diskfile, 'attachments')
