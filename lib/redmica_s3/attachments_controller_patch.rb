@@ -32,13 +32,13 @@ module RedmicaS3
                 User.current.preference.save
               end
               render action: 'diff'
+            elsif @attachment.is_image?
+              render action: 'image'
+            elsif @attachment.pdf_previewable?
+              render action: 'pdf'
             elsif @attachment.is_text? && @attachment.filesize <= Setting.file_max_size_displayed.to_i.kilobyte
               @content = @attachment.raw_data
               render action: 'file'
-            elsif @attachment.is_image?
-              render action: 'image'
-            elsif @attachment.is_pdf?
-              render action: 'pdf'
             elsif @content = @attachment.markdownized_preview_content
               render action: 'markdownized'
             else
@@ -55,9 +55,12 @@ module RedmicaS3
         end
 
         if stale?(etag: @attachment.digest, template: false)
+          # Send PDF compatible files, such as Illustrator files, as PDF so that
+          # browsers display them inline
+          is_inline_pdf = disposition(@attachment) == 'inline' && @attachment.pdf_previewable?
           send_data @attachment.raw_data,
             filename: filename_for_content_disposition(@attachment.filename),
-            type: detect_content_type(@attachment),
+            type: is_inline_pdf ? 'application/pdf' : detect_content_type(@attachment),
             disposition: disposition(@attachment)
         end
       end

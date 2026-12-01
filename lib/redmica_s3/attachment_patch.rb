@@ -89,46 +89,43 @@ module RedmicaS3
 
       end
 
+      def reset_content_type
+        return unless readable?
+
+        self.content_type = Marcel::MimeType.for(s3_object.get.body, name: filename)
+      end
+
       # Copies the temporary file to its final location
       # and computes its hash
       def files_to_final_location
-        if @temp_file
-          self.disk_directory = target_directory
-          self.disk_filename = Attachment.disk_filename(filename, disk_directory)
-          Rails.logger.info("Saving attachment '#{self.diskfile}' (#{@temp_file.size} bytes)")
-          sha = Digest::SHA256.new
-          if @temp_file.respond_to?(:read)
-            buffer = ""
-            while (buffer = @temp_file.read(8192))
-              sha.update(buffer)
-            end
-          else
-            sha.update(@temp_file)
+        return unless @temp_file
+
+        self.disk_directory = target_directory
+        self.disk_filename = Attachment.disk_filename(filename, disk_directory)
+        Rails.logger.info("Saving attachment '#{self.diskfile}' (#{@temp_file.size} bytes)")
+
+        sha = Digest::SHA256.new
+        if @temp_file.respond_to?(:read)
+          buffer = ""
+          while (buffer = @temp_file.read(8192))
+            sha.update(buffer)
           end
-
-          self.digest = sha.hexdigest
-        end
-        if content_type.blank? && filename.present?
-          self.content_type = Redmine::MimeType.of(filename)
-        end
-        # Don't save the content type if it's longer than the authorized length
-        if self.content_type && self.content_type.length > 255
-          self.content_type = nil
+        else
+          sha.update(@temp_file)
         end
 
-        if @temp_file
-          raw_data =
-            if @temp_file.respond_to?(:read)
-              @temp_file.rewind
-              @temp_file.read
-            else
-              @temp_file
-            end
-          RedmicaS3::Connection.put(self.diskfile, self.filename, raw_data,
-             (self.content_type || 'application/octet-stream'),
-             {digest: self.digest}
-          )
-        end
+        self.digest = sha.hexdigest
+        raw_data =
+          if @temp_file.respond_to?(:read)
+            @temp_file.rewind
+            @temp_file.read
+          else
+            @temp_file
+          end
+        RedmicaS3::Connection.put(self.diskfile, self.filename, raw_data,
+           (self.content_type || 'application/octet-stream'),
+           {digest: self.digest}
+        )
       ensure
         @temp_file = nil
       end
@@ -152,19 +149,49 @@ module RedmicaS3
           size = Setting.thumbnails_size.to_i
         end
         size = 100 unless size > 0
-        target = thumbnail_path(size)
+        crop = !!options[:crop]
+        target = thumbnail_path(crop ? "#{size}_crop" : size)
 
-        diskfile_s3  = diskfile
-        begin
-          # TODO: Stop passing the deprecated is_pdf flag in Redmine 7.0
-          Redmine::Thumbnail.generate(diskfile_s3, target, size, is_pdf?)
-        rescue => e
-          Rails.logger.error(
-            "An error occured while generating thumbnail for #{diskfile_s3} " \
-              "to #{target}\nException was: #{e.message}"
-          )
-          nil
+        target_folder = RedmicaS3::Connection.thumb_folder
+        target_obj = RedmicaS3::Connection.object(target, target_folder)
+        if target_obj.exists?
+          return [target_obj.metadata['digest'], target_obj.get.body.read]
         end
+
+        source_extname = File.extname(diskfile)
+        source_temp = Tempfile.new([File.basename(diskfile, source_extname), source_extname], binmode: true)
+        source_temp.write(raw_data)
+        source_temp.flush
+        target_extname = File.extname(target)
+        target_temp = Tempfile.new([File.basename(target, target_extname), target_extname])
+        target_temp_path = target_temp.path
+        target_temp.close!
+
+        begin
+          if Redmine::Thumbnail.generate(source_temp.path, target_temp_path, size, crop: crop)
+            thumbnail_blob = File.binread(target_temp_path)
+            mime_type = Marcel::MimeType.for(thumbnail_blob)
+            digest = Digest::SHA256.hexdigest(thumbnail_blob)
+            RedmicaS3::Connection.put(
+              target,
+              File.basename(target),
+              thumbnail_blob,
+              mime_type,
+              target_folder: target_folder,
+              digest: digest
+            )
+            [digest, thumbnail_blob]
+          end
+        ensure
+          source_temp.close!
+          File.delete(target_temp_path) if File.exist?(target_temp_path)
+        end
+      rescue => e
+        Rails.logger.error(
+          "An error occured while generating thumbnail for #{diskfile} " \
+            "to #{target}\nException was: #{e.message}"
+        )
+        nil
       end
 
       def markdownized_preview_content

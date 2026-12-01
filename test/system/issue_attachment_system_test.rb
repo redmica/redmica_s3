@@ -86,6 +86,32 @@ module RedmicaS3
       assert verify_attachment_stored_in_s3(added_attachment)
     end
 
+    test 'rename attachment and reset content type' do
+      issue = create_issue_with_attachments('test.bin')
+      attachment = issue.attachments.first
+
+      assert_equal 'application/octet-stream', attachment.content_type
+
+      visit "/issues/#{issue.id}"
+
+      within '.attachments' do
+        click_link 'Edit attached files'
+      end
+
+      within "#attachment-#{attachment.id}" do
+        find("#attachments_#{attachment.id}_filename").set('test.txt')
+      end
+      click_button 'Save'
+      assert_current_path "/issues/#{issue.id}"
+
+      attachment.reload
+      assert_equal 'test.txt', attachment.filename
+      assert_equal 'text/plain', attachment.content_type
+
+      visit attachment_path(attachment)
+      assert_text file_fixture('test.bin').read
+    end
+
     test 'remove attachments' do
       issue = create_issue_with_attachments('text.txt')
 
@@ -116,11 +142,20 @@ module RedmicaS3
         click_link 'pdf.pdf', match: :first
       end
 
-      path = download_named_attachment_path(attachment, attachment.filename)
+      path = download_named_attachment_path(attachment, attachment.filename, disposition: 'inline')
       assert has_link?('Open in full view', href: path)
       within '.filecontent.pdf' do
         assert_selector "object[type='application/pdf'][data='#{path}']"
       end
+    end
+
+    test 'should preview svg file as image' do
+      attachment = create_issue_with_attachments('svg.svg').attachments.first
+
+      visit attachment_path(attachment)
+
+      path = download_named_attachment_path(attachment, attachment.filename)
+      assert_selector "img.filecontent[src='#{path}'][alt='svg.svg']"
     end
 
     test 'should preview docx file on attachment display page' do

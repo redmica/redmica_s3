@@ -1,6 +1,6 @@
 # S3 plugin for Redmine/RedMica
 
-[![Test](https://github.com/redmica/redmica_s3/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/redmica/redmica_s3/actions/workflows/test.yml)
+[![Tests master](https://github.com/redmica/redmica_s3/actions/workflows/tests-master.yml/badge.svg?branch=master)](https://github.com/redmica/redmica_s3/actions/workflows/tests-master.yml)
 
 ## Description
 This [Redmine](http://www.redmine.org) plugin makes file attachments be stored on [Amazon S3](http://aws.amazon.com/s3) rather than on the local filesystem.
@@ -9,7 +9,8 @@ This [Redmine](http://www.redmine.org) plugin makes file attachments be stored o
 
 | Version | RedMica | Redmine |
 | ------- | ------- | ------- |
-| v4.0.0 or later | v4.1 or later | trunk |
+| v5.0.0 or later | v4.2 or later | trunk |
+| v4.0.0 | v4.1 | v7.0 |
 | v3.2.0 | v4.0 | v6.1 |
 
 ## Installation
@@ -66,7 +67,7 @@ Visit http://localhost:3000 to access Redmine.
 
 > [!Note]
 > In the Docker development environment, [floci](https://github.com/floci-io/floci) is used as the S3 emulator.
-> S3 files are stored under `/app/data/s3` in the `s3` container.
+> S3 files are stored under `/app/data/s3/.accounts/000000000000/<bucket>/` in the `s3` container.
 
 ### Running Tests
 
