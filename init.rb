@@ -18,7 +18,7 @@ Redmine::Plugin.register :redmica_s3 do
   author_url 'https://www.farend.co.jp'
 
   version '5.0.0'
-  requires_redmine version_or_higher: '6.1.1'
+  requires_redmine version_or_higher: '7.0.0'
 
   Redmine::Markdownizer.__send__(:include, RedmicaS3::MarkdownizerPatch)
   Redmine::Thumbnail.__send__(:include, RedmicaS3::ThumbnailPatch)
