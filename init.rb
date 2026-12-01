@@ -1,6 +1,7 @@
 curr_dirname = File.dirname(__FILE__)
 %w(
   attachments_controller_patch
+  avatars_controller_patch
   attachment_patch import_patch
   pdf_patch thumbnail_patch utils_patch
   connection
@@ -16,8 +17,8 @@ Redmine::Plugin.register :redmica_s3 do
   author 'Far End Technologies Corporation'
   author_url 'https://www.farend.co.jp'
 
-  version '4.0.0'
-  requires_redmine version_or_higher: '6.1.1'
+  version '5.0.0'
+  requires_redmine version_or_higher: '7.0.0'
 
   Redmine::Markdownizer.__send__(:include, RedmicaS3::MarkdownizerPatch)
   Redmine::Thumbnail.__send__(:include, RedmicaS3::ThumbnailPatch)
@@ -26,4 +27,5 @@ Redmine::Plugin.register :redmica_s3 do
   Redmine::Export::PDF::ITCPDF.__send__(:include, RedmicaS3::PdfPatch)
   Import.__send__(:include, RedmicaS3::ImportPatch)
   AttachmentsController.__send__(:include, RedmicaS3::AttachmentsControllerPatch)
+  AvatarsController.__send__(:include, RedmicaS3::AvatarsControllerPatch)
 end

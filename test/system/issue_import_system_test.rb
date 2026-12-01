@@ -2,12 +2,14 @@ require_relative '../test_helper'
 
 module RedmicaS3
   class IssueImportSystemTest < ApplicationSystemTestCase
-    test 'issue import from csv creates issues with multibyte subjects' do
+    setup do
       log_user 'admin', 'admin'
 
       visit '/issues/imports/new?project_id=ecookbook'
       assert_text 'Import issues'
+    end
 
+    test 'issue import from csv creates issues with multibyte subjects' do
       attach_file 'file', file_fixture('issue_import.csv')
       click_button 'Next »'
 
