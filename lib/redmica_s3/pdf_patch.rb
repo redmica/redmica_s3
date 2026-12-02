@@ -23,19 +23,24 @@ module RedmicaS3
 
       def get_image_filename(attrname)
         atta = Redmine::Export::PDF::RDMPdfEncoding.attach(@attachments, attrname, 'UTF-8')
-        if atta
-          atta
-        elsif %r{/attachments/download/(?<id>[^/]+)/} =~ attrname and
-              atta = @attachments.find{|a| a.id.to_s == id} and
-              atta.readable? and atta.visible?
-          atta
-        elsif %r{/attachments/thumbnail/(?<id>[^/]+)/(?<size>\d+)} =~ attrname and
-              atta = @attachments.find{|a| a.id.to_s == id} and
-              atta.readable? and atta.visible?
-          atta.thumbnail(size: size)
-        else
-          nil
-        end
+        image =
+          if atta
+            atta
+          elsif %r{/attachments/download/(?<id>[^/]+)/} =~ attrname and
+                atta = @attachments.find{|a| a.id.to_s == id} and
+                atta.readable? and atta.visible?
+            atta
+          elsif %r{/attachments/thumbnail/(?<id>[^/]+)/(?<size>\d+)} =~ attrname and
+                atta = @attachments.find{|a| a.id.to_s == id} and
+                atta.readable? and atta.visible?
+            atta.thumbnail(size: size)
+          end
+        return unless image
+
+        # thumbnail is returned as [digest, blob]
+        data = image.is_a?(Attachment) ? image.raw_data : image.last
+        content_type = Marcel::MimeType.for(StringIO.new(data))
+        image if Redmine::Export::PDF::ITCPDF::EMBEDDABLE_IMAGE_TYPES.include?(content_type)
       end
 
       protected
