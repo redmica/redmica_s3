@@ -223,7 +223,8 @@ module RedmicaS3
         target_temp.close!
 
         begin
-          if Redmine::Markdownizer.convert(source_temp.path, target_temp_path)
+          format = File.extname(filename).downcase.delete_prefix('.')
+          if Redmine::Markdownizer.convert(source_temp.path, target_temp_path, format)
             preview_blob = File.binread(target_temp_path)
             RedmicaS3::Connection.put(
               target_path,
