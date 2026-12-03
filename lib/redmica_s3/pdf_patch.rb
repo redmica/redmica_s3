@@ -26,13 +26,13 @@ module RedmicaS3
         image =
           if atta
             atta
-          elsif %r{/attachments/download/(?<id>[^/]+)/} =~ attrname and
-                atta = @attachments.find{|a| a.id.to_s == id} and
-                atta.readable? and atta.visible?
+          elsif %r{/attachments/download/(?<id>[^/]+)/} =~ attrname &&
+                (atta = @attachments.find{|a| a.id.to_s == id}) &&
+                atta.readable? && atta.visible?
             atta
-          elsif %r{/attachments/thumbnail/(?<id>[^/]+)/(?<size>\d+)} =~ attrname and
-                atta = @attachments.find{|a| a.id.to_s == id} and
-                atta.readable? and atta.visible?
+          elsif %r{/attachments/thumbnail/(?<id>[^/]+)/(?<size>\d+)} =~ attrname &&
+                (atta = @attachments.find{|a| a.id.to_s == id}) &&
+                atta.readable? && atta.visible?
             atta.thumbnail(size: size)
           end
         return unless image
@@ -67,9 +67,9 @@ module RedmicaS3
           xpos +=
             # eliminate marker spaces
             if !dom[key - 1].nil?
-              if (dom[key - 1]['value'] == ' ') or !dom[key - 1]['trimmed_space'].nil?
+              if (dom[key - 1]['value'] == ' ') || !dom[key - 1]['trimmed_space'].nil?
                 -GetStringWidth(32.chr)
-              elsif @rtl and (dom[key - 1]['value'] == '  ')
+              elsif @rtl && (dom[key - 1]['value'] == '  ')
                 2 * GetStringWidth(32.chr)
               else
                 0
@@ -79,7 +79,7 @@ module RedmicaS3
             end
 
           imglink = ''
-          if !@href['url'].nil? and !empty_string(@href['url'])
+          if !@href['url'].nil? && !empty_string(@href['url'])
             imglink = @href['url']
             if imglink[0, 1] == '#'
               # convert url to internal link
@@ -89,7 +89,7 @@ module RedmicaS3
             end
           end
           border =
-            if !tag['attribute']['border'].nil? and !tag['attribute']['border'].empty?
+            if !tag['attribute']['border'].nil? && !tag['attribute']['border'].empty?
               # currently only support 1 (frame) or a combination of 'LTRB'
               case tag['attribute']['border']
               when '0'
@@ -119,7 +119,7 @@ module RedmicaS3
             end
 
           @y =
-            if result_img or ih != 0
+            if result_img || ih != 0
               case align
               when 'T'
                 prevy
@@ -143,14 +143,14 @@ module RedmicaS3
           end
         end
 
-        if dom[key]['self'] and dom[key]['attribute']['pagebreakafter']
+        if dom[key]['self'] && dom[key]['attribute']['pagebreakafter']
           pba = dom[key]['attribute']['pagebreakafter']
           # check for pagebreak
-          if (pba == 'true') or (pba == 'left') or (pba == 'right')
+          if (pba == 'true') || (pba == 'left') || (pba == 'right')
             # add a page (or trig AcceptPageBreak() for multicolumn mode)
             checkPageBreak(@page_break_trigger + 1)
           end
-          if ((pba == 'left') and ((!@rtl and (@page % 2 == 0)) or (@rtl and (@page % 2 != 0)))) or ((pba == 'right') and ((!@rtl and (@page % 2 != 0)) or (@rtl and (@page % 2 == 0))))
+          if ((pba == 'left') && ((!@rtl && (@page % 2 == 0)) || (@rtl && (@page % 2 != 0)))) || ((pba == 'right') && ((!@rtl && (@page % 2 != 0)) || (@rtl && (@page % 2 == 0))))
             # add a page (or trig AcceptPageBreak() for multicolumn mode)
             checkPageBreak(@page_break_trigger + 1)
           end
