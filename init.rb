@@ -24,7 +24,6 @@ Redmine::Plugin.register :redmica_s3 do
   Redmine::Thumbnail.__send__(:include, RedmicaS3::ThumbnailPatch)
   Redmine::Utils.__send__(:include, RedmicaS3::UtilsPatch)
   Attachment.__send__(:include, RedmicaS3::AttachmentPatch)
-  Redmine::Export::PDF::ITCPDF.__send__(:include, RedmicaS3::PdfPatch)
   Import.__send__(:include, RedmicaS3::ImportPatch)
   AttachmentsController.__send__(:include, RedmicaS3::AttachmentsControllerPatch)
   AvatarsController.__send__(:include, RedmicaS3::AvatarsControllerPatch)

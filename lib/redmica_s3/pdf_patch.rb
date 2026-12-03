@@ -198,3 +198,16 @@ module RedmicaS3
     end
   end
 end
+
+# ITCPDF requires rbpdf, and Redmine loads it only when a PDF is generated to
+# reduce memory usage (redmine-44396). Patch it when Zeitwerk loads it instead
+# of referencing it at boot.
+Rails.autoloaders.main.on_load('Redmine::Export::PDF::ITCPDF') do |klass, _abspath|
+  klass.include RedmicaS3::PdfPatch
+end
+# ITCPDF is already loaded if a plugin initialized before this one referenced
+# it, and on_load is not called in that case. Patch it here. autoload? does not
+# load ITCPDF.
+unless Redmine::Export::PDF.autoload?(:ITCPDF)
+  Redmine::Export::PDF::ITCPDF.include RedmicaS3::PdfPatch
+end
