@@ -26,13 +26,13 @@ module RedmicaS3
         image =
           if atta
             atta
-          elsif %r{/attachments/download/(?<id>[^/]+)/} =~ attrname and
-                atta = @attachments.find{|a| a.id.to_s == id} and
-                atta.readable? and atta.visible?
+          elsif %r{/attachments/download/(?<id>[^/]+)/} =~ attrname &&
+                (atta = @attachments.find{|a| a.id.to_s == id}) &&
+                atta.readable? && atta.visible?
             atta
-          elsif %r{/attachments/thumbnail/(?<id>[^/]+)/(?<size>\d+)} =~ attrname and
-                atta = @attachments.find{|a| a.id.to_s == id} and
-                atta.readable? and atta.visible?
+          elsif %r{/attachments/thumbnail/(?<id>[^/]+)/(?<size>\d+)} =~ attrname &&
+                (atta = @attachments.find{|a| a.id.to_s == id}) &&
+                atta.readable? && atta.visible?
             atta.thumbnail(size: size)
           end
         return unless image
