@@ -16,7 +16,7 @@ module RedmicaS3
           return
         end
 
-        expires_in 1.day, :public => !Setting.login_required?
+        expires_in 1.day
         if stale?(etag: digest, template: false)
           send_data raw_data,
             filename: filename_for_content_disposition(@avatar.filename),
