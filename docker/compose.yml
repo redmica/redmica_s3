@@ -3,7 +3,7 @@ services:
     build:
       context: .
       args:
-        REDMICA: master
+        REDMICA: stable-4.1
     ports:
       - '3000:3000'
     depends_on:
