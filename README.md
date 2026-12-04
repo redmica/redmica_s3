@@ -9,8 +9,8 @@ This [Redmine](http://www.redmine.org) plugin makes file attachments be stored o
 
 | Version | RedMica | Redmine |
 | ------- | ------- | ------- |
-| v5.0.0 or later | v4.2 or later | trunk |
-| v4.0.0 | v4.1 | v7.0 |
+| v5.0.1 or later | v4.2.2 or later | trunk |
+| v4.0.1 | v4.1.10 or later | v7.0.4 or later |
 | v3.2.0 | v4.0 | v6.1 |
 
 ## Installation
